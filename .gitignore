@@ -1,0 +1,5 @@
+/target
+
+# My secrets
+.env
+inputs

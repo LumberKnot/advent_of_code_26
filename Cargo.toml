@@ -1,0 +1,14 @@
+[package]
+name = "Advent_of_Code_2026"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "fetch"
+path = "src/main.rs"
+
+[dependencies]
+chrono = "0.4.45"
+chrono-tz = "0.10.4"
+dotenv = "0.15.0"
+ureq = "3.5.2"
