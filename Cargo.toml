@@ -1,11 +1,11 @@
 [package]
-name = "Advent_of_Code_2026"
+name = "advent_of_code_2026"
 version = "0.1.0"
 edition = "2024"
 
 [[bin]]
-name = "fetch"
-path = "src/main.rs"
+name = "fetch-aoc"
+path = "src/fetch-aoc.rs"
 
 [dependencies]
 chrono = "0.4.45"

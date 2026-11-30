@@ -6,7 +6,7 @@ const YEAR: usize = 2026;
 
 fn get_session_cookie() -> Result<String, env::VarError> {
     dotenv::dotenv().ok();
-    return env::var("session");
+    env::var("session")
 }
 
 fn files() -> Result<Vec<String>, io::Error> {
