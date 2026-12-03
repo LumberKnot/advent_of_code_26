@@ -8,6 +8,9 @@ pub mod reader;
 
 const TREE: char = '#';
 
+/// Technically unnecessary helper function
+///
+/// _One could look up inside the map directly_
 fn to_bool(map: &Vec<String>) -> Vec<Vec<bool>> {
     map.iter()
         .map(|line| {
@@ -45,7 +48,6 @@ fn count_squares(map: &Vec<String>) -> usize {
     square_count
 }
 
-#[derive(Debug, PartialEq, PartialOrd, Eq, Ord)]
 struct Point {
     x: isize,
     y: isize,
@@ -54,6 +56,11 @@ struct Point {
 impl Point {
     fn new(x: isize, y: isize) -> Self {
         Self { x, y }
+    }
+
+    fn within_bounds(&self, map_size: usize) -> bool {
+        let map_size: isize = map_size as isize;
+        self.x >= 0 && self.x < map_size && self.y >= 0 && self.y < map_size
     }
 }
 type Vec2 = Point;
@@ -128,26 +135,16 @@ fn count_all_squares(map: &Vec<String>) -> usize {
                     let c: Point = &a + &u;
                     let d: Point = &b + &u;
 
-                    // Check bounds
-                    if c.y < b.y
-                        || (c.y == b.y && c.x < b.x)
-                        || c.x < 0
-                        || c.x >= n as isize
-                        || d.x < 0
-                        || d.x >= n as isize
-                        || c.y < 0
-                        || c.y >= n as isize
-                        || d.y < 0
-                        || d.y >= n as isize
-                    {
+                    // Avoid duplicates
+                    if c.y < b.y || (c.y == b.y && c.x < b.x) {
                         continue;
                     }
 
-                    if tree_map[c.y as usize][c.x as usize] && tree_map[d.y as usize][d.x as usize]
+                    if c.within_bounds(n)
+                        && d.within_bounds(n)
+                        && tree_map[c.y as usize][c.x as usize]
+                        && tree_map[d.y as usize][d.x as usize]
                     {
-                        // let mut points = [&a, &b, &c, &d];
-                        // points.sort();
-                        // println!("Square {:?}", points);
                         square_count += 1;
                     }
                 }
