@@ -2,9 +2,15 @@
 
 Trying out `rust`
 
-:star::star:
+:star::star::star:
 
 # Days
+
+## December 3rd
+
+First star was trivial, for each tree, you set is as the top left corner and check if with increasing $\Delta$ you find trees at the corners $(\Delta,0)$, $(0,\Delta)$, $(\Delta,\Delta)$ if you call the start tree (0,0).
+
+In the second star I used dot product knowing that all sides have to be equal and perpendicular
 
 ## December 2nd
 
