@@ -2,9 +2,13 @@
 
 Trying out `rust`
 
-:star::star::star::star:
+:star::star::star::star::star:
 
 # Days
+
+## December 5th
+
+Only count new occurrences
 
 ## December 4th
 
