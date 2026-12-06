@@ -2,9 +2,13 @@
 
 Trying out `rust`
 
-:star::star::star:
+:star::star::star::star:
 
 # Days
+
+## December 4th
+
+First star I solved with some insane bit shifting, seconds star was simpler. I fold and check possibility with one hot encoded colours.
 
 ## December 3rd
 

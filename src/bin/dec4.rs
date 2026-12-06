@@ -1,132 +1,85 @@
 use crate::reader::read_lines;
 pub mod reader;
 
-const SIZE: usize = 6; // how much to scale
-const RED: u64 = 1;
-const ORANGE: u64 = 2;
-const YELLOW: u64 = 4;
-const GREEN: u64 = 8;
-const BLUE: u64 = 16;
-const VIOLET: u64 = 32;
-const JOKER: u64 = 63;
+const RED: u8 = 1;
+const ORANGE: u8 = 2;
+const YELLOW: u8 = 4;
+const GREEN: u8 = 8;
+const BLUE: u8 = 16;
+const VIOLET: u8 = 32;
+const JOKER: u8 = 63;
 
-#[derive(Debug)]
-struct Bacode {
-    code: String,
-    count: u8,
-    bitrepr: u64,
+fn to_bitmask(code: &str) -> Vec<u8> {
+    code.chars()
+        .map(|c| match c {
+            'r' => RED as u8,
+            'o' => ORANGE as u8,
+            'y' => YELLOW as u8,
+            'g' => GREEN as u8,
+            'b' => BLUE as u8,
+            'v' => VIOLET as u8,
+            '?' => JOKER as u8,
+            _ => panic!("Contained unhandled char"),
+        })
+        .collect()
 }
 
-impl Bacode {
-    fn new(code: String) -> Self {
-        let count: u8 = code.len() as u8;
-        let mut bitrepr: u64 = 0;
+fn fold_vec(bars: &Vec<u8>, folds: usize) -> bool {
+    let mut local_bars = bars.clone();
+    let flags_to_add = folds - (local_bars.len() % folds);
+    local_bars.extend(vec![JOKER as u8; flags_to_add]);
 
-        for c in code.chars() {
-            let char_rep: u64 = match c {
-                'r' => RED,
-                'o' => ORANGE,
-                'y' => YELLOW,
-                'g' => GREEN,
-                'b' => BLUE,
-                'v' => VIOLET,
-                '?' => JOKER,
-                _ => panic!("Contained unhandled char"),
-            };
-
-            bitrepr <<= SIZE;
-            bitrepr |= char_rep
-        }
-
-        Self {
-            code,
-            count,
-            bitrepr,
+    assert_eq!(local_bars.len() % folds, 0); // Number of operations
+    let mut posible: Vec<u8> = vec![JOKER; folds];
+    while local_bars.len() > 0 {
+        for fold_place in 0..folds {
+            posible[fold_place] &= local_bars.pop().unwrap(); // unwrap is always safe here
         }
     }
+
+    posible.iter().all(|&d| d != 0)
 }
 
-fn fold(barcode: &Bacode, fold_size: usize) -> u64 {
-    let mask: u64 = (1 << (fold_size * SIZE)) - 1; // To keep within size of fold
-    let remainder: usize = barcode.count as usize % fold_size; // To ensure correct folds
-    let mut repr: u64 = barcode.bitrepr.clone();
-    let mut folded_rep: u64 = mask;
-
-    // println!("Original rep\n{:064b}\n", repr);
-
-    // First nonaligned ones
-    if remainder != 0 {
-        let small_mask: u64 = (1 << (remainder * SIZE)) - 1;
-        let mut repr_rem: u64 = repr & small_mask;
-        repr >>= remainder * SIZE;
-        for _ in remainder..fold_size {
-            repr_rem <<= SIZE;
-            repr_rem |= JOKER;
-        }
-        folded_rep = repr_rem;
-        // println!("Rem\n{:030b}\n", repr_rem);
-    }
-
-    // Normal ones
-    while repr > 0 {
-        // println!(
-        //     "{:030b}\n{:030b}\n          ----------",
-        //     folded_rep,
-        //     repr & mask,
-        // );
-        folded_rep &= repr & mask;
-        repr >>= fold_size * SIZE;
-    }
-
-    // println!("RESULT\n{:030b}", folded_rep);
-
-    folded_rep
-}
-
-fn find_minimum_input(barcode: &Bacode) -> usize {
-    for fold_size in 1..(barcode.count as usize) {
-        let mut fold_res: u64 = fold(barcode, fold_size);
-        // If fold res is nonzero at each band
-        let mut non_zero: usize = 0;
-        for _ in 0..fold_size {
-            if fold_res & JOKER != 0 {
-                non_zero += 1;
-            }
-            fold_res = fold_res >> SIZE;
-        }
-        if non_zero == fold_size {
-            return fold_size;
+fn find_minimum_big(code: &str) -> usize {
+    let bitrep = to_bitmask(code);
+    for folds in 1..code.len() {
+        if fold_vec(&bitrep, folds) {
+            return folds;
         }
     }
 
-    barcode.count as usize
+    code.len()
 }
 
 fn main() {
     let lines = read_lines("./inputs/4.txt");
 
-    let total: usize = lines
-        .iter()
-        .map(|c| Bacode::new(c.clone()))
-        .map(|b| find_minimum_input(&b))
-        .sum();
-    println!("{total}");
+    let one_star: usize = lines.iter().map(|code| find_minimum_big(code)).sum();
+    let two_star: usize = find_minimum_big(&lines.join(""));
+    println!("{one_star}");
+    println!("{two_star}");
 }
 
 #[test]
 fn one_star() {
-    let codes: [Bacode; 6] = [
-        Bacode::new(String::from("rgbrgbrgbr")), // Changed this cuz I have a limit of u64
-        Bacode::new(String::from("?rv")),
-        Bacode::new(String::from("o??v???y")),
-        Bacode::new(String::from("??bg?v??")),
-        Bacode::new(String::from("??b?????")),
-        Bacode::new(String::from("???")),
+    let codes: [String; 6] = [
+        (String::from("rgbrgbrgbr")),
+        (String::from("?rv")),
+        (String::from("o??v???y")),
+        (String::from("??bg?v??")),
+        (String::from("??b?????")),
+        (String::from("???")),
     ];
 
     let expected: [usize; 6] = [3, 2, 5, 4, 1, 1];
 
-    let actual = codes.map(|b| find_minimum_input(&b));
+    let actual = codes.map(|code| find_minimum_big(&code));
 
     assert_eq!(expected, actual);
+}
+
+#[test]
+fn two_star() {
+    let code = "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r";
+    assert_eq!(find_minimum_big(code), 16);
 }
