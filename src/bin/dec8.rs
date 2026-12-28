@@ -47,7 +47,6 @@ fn fold(string_lenght: u64, step: u64, from_pos: u64) -> u64 {
         panic!("At no point should I have a position ouside")
     }
     if from_pos <= string_lenght - step {
-        println!("Fucked at step: {step}");
         from_pos
     } else {
         let diff = string_lenght - from_pos;
@@ -57,7 +56,6 @@ fn fold(string_lenght: u64, step: u64, from_pos: u64) -> u64 {
 
 ///Solves using the smart method
 ///
-/// Since we can calculate the length that a string is supposed to be after each step
 /// we can map the position of each char back?
 fn solve(problem: &Problem) -> String {
     let flat: u64 = problem.seed.len() as u64;
@@ -69,10 +67,8 @@ fn solve(problem: &Problem) -> String {
 
     assert!(pasword.len() == problem.length, "{pasword:?}");
 
-    //string_lenght > (3 * problem.length) as u64 + flat
     let mut min_size: u64 = end;
 
-    let mut loop_runs = 0;
     while min_size > flat {
         let root: u64 = (2 * min_size - 2 * flat).isqrt(); // Last step that was applied
 
@@ -81,8 +77,6 @@ fn solve(problem: &Problem) -> String {
         } else {
             root
         };
-
-        println!("Last step: {step}");
 
         assert!((step * (step + 1) / 2 + flat >= min_size));
         assert!((step * (step - 1) / 2 + flat < min_size));
@@ -95,24 +89,12 @@ fn solve(problem: &Problem) -> String {
             .collect();
 
         min_size = *pasword.iter().max().unwrap();
-
-        println!(
-            "Step: {step} -> string length: {string_lenght}\n{:?}",
-            pasword
-        );
-        loop_runs += 1;
     }
 
-    println!("Done after {loop_runs} iter");
-
-    let ps: String = pasword
+    pasword
         .iter()
         .map(|&idx| problem.seed[(idx - 1) as usize])
-        .collect();
-
-    println!("ANSWER: {ps}");
-
-    ps
+        .collect()
 }
 
 fn main() {
